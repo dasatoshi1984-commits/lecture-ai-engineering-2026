@@ -16,7 +16,18 @@
 
 <!-- 基礎・実装・発展のどれか1つに取り組めば完了です。 -->
 
-- 取り組んだレベル：基礎 / 実装 / 発展
+## 宿題
+
+- 取り組んだレベル：基礎
 - やったこと：
+  - app/mcp_server.py に `server.tool()(tools.get_lecture_summary)` を1行追加した
+  - エージェント側（mcp_servers.json、mcp_agent.py）は変更していない
 - 結果：
+  - --list-tools で glossary_get_lecture_summary が増えた
+  - [tool call] glossary_get_lecture_summary({'lecture': 2})
+  - 回答の要点：
+　 - 事前学習とファインチューニングの違い、ファインチューニングが向く場面と向かない場面を理解する
+　 - LoRAの考え方を理解し、Google Colab上で小さなモデルを…
 - 気づき・疑問：
+  - エージェントは起動のたびにサーバーにツール一覧を問い合わせるので、サーバー側だけの変更で使えるツールが増えた
+  - 記載間違いの時に search_glossary と get_lecture_summary で迷っていた

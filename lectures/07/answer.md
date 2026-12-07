@@ -73,11 +73,29 @@ cloudfront_distribution_id = "E2EJYKKP3EY2K2"
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
+- どこまで進んだか：基礎
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+ - 動作：2026-12-07 11:52（日本時間）に「おはようございます」と質問し、回答が返った。ログの `Using model:` は us.amazon.nova-lite-v1:0。`usage` は入力 45 トークン、出力 47 トークン（合計 92）、stopReason は end_turn。`REPORT` の実行時間は 2653.02 ms（課金 2991 ms、うちコールドスタートの Init Duration 337.93 ms）、メモリは 128 MB 中 90 MB を使用
+  - 公開範囲：画面の URL（CloudFront）は、URL を知っていれば誰でもログイン画面まで開ける。API（API Gateway）は Cognito のトークンがないと 401 を返す（演習の curl で確認）。画面に Create Account がなく、サインアップはできない。ログインできるのは allowed_emails に書いた自分のアドレスだけで、ログインしないと質問できない
+  - 構成（terraform state list で確認）：
+    - 画面の配信（CDN）＝ aws_cloudfront_distribution.website
+    - 画面ファイルの保存 ＝ aws_s3_bucket.website、aws_s3_object.frontend / index_html / config_js
+    - 利用者の認証 ＝ aws_cognito_user_pool.chatbot、aws_cognito_user.allowed
+    - API の入口 ＝ aws_api_gateway_rest_api.chatbot、aws_api_gateway_authorizer.cognito
+    - アプリの処理 ＝ aws_lambda_function.chat（API Gateway からの呼び出し許可は aws_lambda_permission.api_gateway）
+    - 回答の生成 ＝ Amazon Bedrock（Nova Lite）。呼び出す権限は aws_iam_role_policy.chat_lambda_bedrock
+    - ログ ＝ aws_cloudwatch_log_group.chat_lambda
+  - 月額試算：
+    - 前提：利用者 100 人 × 1 日 10 回 × 20 日 ＝ 20,000 回/月。1 回あたり入力 45・出力 47 トークン（ログの usage）
+    - 単価：Amazon Bedrock の料金ページ、米国東部（バージニア北部）、地理的クロスリージョン推論・Standard Tier の Amazon Nova Lite。入力 USD 0.06、出力 USD 0.24（100 万トークンあたり、2026-12-07 確認）。モデル ID が us. で始まるため、この区分を使った
+    - 計算：20,000 ×（45 × 0.06 ＋ 47 × 0.24）÷ 1,000,000 ＝ 20,000 × 0.00001398 ≒ USD 0.28/月
+    - 参考：東京リージョンの同じ区分（入力 USD 0.072、出力 USD 0.288）では約 USD 0.34/月で、リージョンによって単価が違う
+    - 注意：会話を続けるとそれまでの会話も入力に含まれ、入力トークンが増える。Lambda・API Gateway・CloudFront・S3・CloudWatch Logs の料金と、無料利用枠は含めていない
 - AI ツールを使った箇所と、自分で確かめた範囲：
+記述の整理に AI を使った。コマンドの実行、ログの値、terraform state list の結果、料金ページの単価は自分で確かめた
 - 気づき・疑問：
+実際の費用はほかのサービスの料金や会話の長さで大きく変わりそうだと感じた。
 
 ### 実装 の記録
 
@@ -121,6 +139,8 @@ cloudfront_distribution_id = "E2EJYKKP3EY2K2"
 <!-- 宿題まで書き終え、もう AWS を使わないと決めたときに片付けて、この欄を書いて push します。
      期限を過ぎても発展を続ける場合は「後で行う」を選んで予定の時期を書き、片付けたらこの欄を書き直して push します。 -->
 
-- 片付けの状況：済 / 後で行う（予定の時期：　　）
-- `terraform destroy` の最後の行：
-- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：
+- 片付けの状況：済
+- `terraform destroy` の最後の行：Destroy complete! Resources: 36 destroyed.
+- state 用のバケットの削除（`delete-state-bucket.sh` の最後の行。バケット名に含まれるアカウント ID は伏せます）：ersions: 9 件を削除しました。
+DeleteMarkers: 4 件を削除しました。
+バケット を削除しました。
